@@ -16,6 +16,27 @@ import javax.swing.table.DefaultTableModel;
  */
 public class CRUD_Inventario {
 
+    private String obtenerCampoID(String nombreTabla) {
+        if (nombreTabla == null || nombreTabla.isEmpty()) {
+            return null;
+        }
+
+        switch (nombreTabla.toLowerCase()) {
+            case "ropa":
+                return "id_ropa";
+            case "alimentos":
+                return "id_alimentos";
+            case "deporte":
+                return "id_deporte";
+            case "tecnologia":
+                return "id_electronico";
+            case "limpieza":
+                return "id_limpieza";
+            default:
+                return null;
+        }
+    }
+
     //Mostrar la tabla Ropa
     public void mostrarTablaRopa(JTable paramTablaMostrar) {
         Conexion link = new Conexion();
@@ -252,47 +273,37 @@ public class CRUD_Inventario {
         // Validación básica
         if (nombreTabla == null || nombreTabla.isEmpty()) {
             JOptionPane.showMessageDialog(null, "❌ No se ha seleccionado ninguna tabla.");
+            return false;
         }
 
-        String campoID = "id_" + nombreTabla.toLowerCase();
-
-        // Determinar el campo ID según la tabla
-        switch (nombreTabla.toLowerCase()) {
-            case "ropa":
-                campoID = "id_ropa";
-                break;
-            case "alimentos":
-                campoID = "id_alimentos";
-                break;
-            case "deporte":
-                campoID = "id_deporte";
-                break;
-            case "tecnologia":
-                campoID = "id_electronico";
-                break;
-            case "limpieza":
-                campoID = "id_limpieza";
-                break;
-            default:
-                JOptionPane.showMessageDialog(null, "❌ Tabla no reconocida: " + nombreTabla);
+        String campoID = obtenerCampoID(nombreTabla);
+        if (campoID == null) {
+            JOptionPane.showMessageDialog(null, "❌ Tabla no reconocida: " + nombreTabla);
+            return false;
         }
 
-        // Consulta SQL personalizada
-        String sql = "UPDATE " + nombreTabla + " SET "
-                + "nombre = '" + nombre + "', "
-                + "stock = '" + stock + "', "
-                + "precio_unitario = '" + precioUnidad + "', "
-                + "id_categoria = '" + categoria + "' "
-                + "WHERE " + campoID + " = '" + id + "'";
+        String sql = "UPDATE " + nombreTabla + " SET nombre = ?, stock = ?, precio_unitario = ?, id_categoria = ? WHERE " + campoID + " = ?";
 
         try {
-            Statement st = link.establecerConexion().createStatement();
-            st.executeUpdate(sql);
+            PreparedStatement pst = link.establecerConexion().prepareStatement(sql);
+            pst.setString(1, nombre);
+            pst.setInt(2, Integer.parseInt(stock));
+            pst.setDouble(3, Double.parseDouble(precioUnidad));
+            pst.setString(4, categoria);
+            pst.setInt(5, Integer.parseInt(id));
+            int filas = pst.executeUpdate();
+
+            if (filas == 0) {
+                JOptionPane.showMessageDialog(null, "⚠️ No se encontró el ID especificado.");
+                return false;
+            }
+
             JOptionPane.showMessageDialog(null, "✅ Registro actualizado correctamente en la tabla " + nombreTabla);
+            return true;
         } catch (Exception e) {
             JOptionPane.showMessageDialog(null, "❌ Error al actualizar el registro:\n" + e.toString());
+            return false;
         }
-        return false;
     }
 
     public void InsertarRegistro(String nombreTabla, JTextField jTextID, JTextField jTextNombre,
@@ -310,27 +321,10 @@ public class CRUD_Inventario {
             return;
         }
 
-        // Determinar el campo ID según la tabla
-        String campoID = "id_" + nombreTabla.toLowerCase();
-
-        switch (nombreTabla.toLowerCase()) {
-            case "ropa":
-                campoID = "id_ropa";
-                break;
-            case "alimentos":
-                campoID = "id_alimentos";
-                break;
-            case "deporte":
-                campoID = "id_deporte";
-                break;
-            case "tecnologia":
-                campoID = "id_electronico";
-                break;
-            case "limpieza":
-                campoID = "id_limpieza";
-                break;
-            default:
-                JOptionPane.showMessageDialog(null, "❌ Tabla no reconocida: " + nombreTabla);
+        String campoID = obtenerCampoID(nombreTabla);
+        if (campoID == null) {
+            JOptionPane.showMessageDialog(null, "❌ Tabla no reconocida: " + nombreTabla);
+            return;
         }
         // Armar sentencia SQL con placeholders (?)
         String sql = "INSERT INTO " + nombreTabla
@@ -362,34 +356,17 @@ public class CRUD_Inventario {
             return false;
         }
 
-        String campoID = "id_" + nombreTabla.toLowerCase();
-
-        switch (nombreTabla.toLowerCase()) {
-            case "ropa":
-                campoID = "id_ropa";
-                break;
-            case "alimentos":
-                campoID = "id_alimentos";
-                break;
-            case "deporte":
-                campoID = "id_deporte";
-                break;
-            case "tecnologia":
-                campoID = "id_electronico";
-                break;
-            case "limpieza":
-                campoID = "id_limpieza";
-                break;
-            default:
-                JOptionPane.showMessageDialog(null, "❌ Tabla no reconocida: " + nombreTabla);
-                return false;
+        String campoID = obtenerCampoID(nombreTabla);
+        if (campoID == null) {
+            JOptionPane.showMessageDialog(null, "❌ Tabla no reconocida: " + nombreTabla);
+            return false;
         }
-
-        String sql = "DELETE FROM " + nombreTabla + " WHERE " + campoID + " = '" + id + "'";
+        String sql = "DELETE FROM " + nombreTabla + " WHERE " + campoID + " = ?";
 
         try {
-            Statement st = link.establecerConexion().createStatement();
-            int filas = st.executeUpdate(sql);
+            PreparedStatement pst = link.establecerConexion().prepareStatement(sql);
+            pst.setInt(1, Integer.parseInt(id));
+            int filas = pst.executeUpdate();
 
             if (filas > 0) {
                 JOptionPane.showMessageDialog(null, "✅ Registro eliminado correctamente de la tabla " + nombreTabla);

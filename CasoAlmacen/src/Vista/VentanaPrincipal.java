@@ -5,6 +5,7 @@
 package Vista;
 
 import Modelo.Conexion;
+import java.sql.Connection;
 import javax.swing.JOptionPane;
 import javax.swing.text.SimpleAttributeSet;
 import javax.swing.text.StyleConstants;
@@ -94,8 +95,8 @@ public class VentanaPrincipal extends javax.swing.JFrame {
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
         Conexion con = new Conexion();
-        con.establecerConexion();
-        if (con != null) {
+        Connection cn = con.establecerConexion();
+        if (cn != null) {
             // Conexión exitosa → abrir nueva ventana
             ModificarInventario ventana = new ModificarInventario(); // o el nombre que le hayas dado
             ventana.setVisible(true);
