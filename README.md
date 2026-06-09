@@ -38,7 +38,7 @@ Variables soportadas:
 - `DB_HOST` (default: `localhost`)
 - `DB_PORT` (default: `1433`)
 - `DB_NAME` (default: `Inventario`)
-- `DB_USER` (default: `Sofia sa`)
+- `DB_USER` (default: `sa`)
 - `DB_PASSWORD` (default: `1234567`)
 - `DB_ENCRYPT` (default: `true`)
 - `DB_TRUST_SERVER_CERTIFICATE` (default: `true`)
